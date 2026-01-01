@@ -1,0 +1,603 @@
+/* ===============================
+   Base layout & typography
+   =============================== */
+
+:root {
+  --bg-main: #0f172a;
+  --bg-card: #111827;
+  --bg-soft: #1f2933;
+  --text-main: rgba(255, 255, 255, 0.9);
+  --text-soft: rgba(255, 255, 255, 0.7);
+  --accent: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(180deg, #020617, #020617 40%, #020617);
+  color: var(--text-main);
+}
+
+/* ===============================
+   App shell
+   =============================== */
+
+.page {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.shell {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ===============================
+   Header
+   =============================== */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Brand (logo + titre) */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brandLogo {
+  height: 34px;
+  width: auto;
+  display: block;
+  opacity: 0.95;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandName {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brandTagline {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 2px;
+}
+
+.subtitleInline {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 4px;
+}
+
+.status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status.on {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+}
+
+.status.off {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-soft);
+}
+
+/* ===============================
+   Tabs
+   =============================== */
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  background: var(--bg-soft);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.tab.active {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+}
+
+/* ===============================
+   Grid & cards
+   =============================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.actions .btn {
+  width: 100%;
+}
+
+/* ===============================
+   Fields
+   =============================== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.fieldRow {
+  display: flex;
+  gap: 16px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.field input,
+.field textarea {
+  background: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+/* ===============================
+   Buttons
+   =============================== */
+
+.btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent);
+}
+
+.btn.danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ===============================
+   Chat
+   =============================== */
+
+.notice {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 10px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-right: 4px;
+}
+
+.bubbleRow.left {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.bubbleRow.right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 70%;
+  background: #020617;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.bubble.user {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.bubbleRole {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 4px;
+}
+
+.bubbleText {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* ===============================
+   Formulaire élève
+   =============================== */
+
+.composer {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.composerInput {
+  width: 100%;
+  resize: none;
+  background: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.5;
+}
+
+.composerInput::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.composerActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.composerHint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ===============================
+   Contract rules
+   =============================== */
+
+.contractRules label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.ruleLabel {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.bullets {
+  margin: 8px 0 0 18px;
+  padding: 0;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+/* ===============================
+   Outils pédagogiques
+   =============================== */
+
+.toolButtons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.toolPanel {
+  background: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.toolHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.toolTitle {
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.toolMeta {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.toolText {
+  white-space: pre-wrap;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.mindmapCenter {
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.mindmapFocus {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 10px;
+}
+
+.mindmapGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mindmapBlock {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mindmapBlockTitle {
+  font-weight: 800;
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+.mindmapList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-main);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ===============================
+   Layout élève : chat à gauche, outils à droite
+   =============================== */
+
+.grid.studentLayout {
+  grid-template-columns: minmax(520px, 1.4fr) minmax(320px, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .grid.studentLayout {
+    grid-template-columns: 1fr;
+  }
+  .toolsSticky {
+    position: static;
+  }
+  .mindmapGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.toolsSticky {
+  position: sticky;
+  top: 16px;
+  height: fit-content;
+}
+
+/* ===============================
+   Hints & misc
+   =============================== */
+
+.hint {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 8px;
+}
+
+.separator {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 14px 0;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+}
+
+/* Logo fallback (si PNG introuvable) */
+.brandLogoFallback {
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.15);
+  color: rgba(56, 189, 248, 0.95);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+
+/* ===============================
+   Upload cours (vitrine)
+   =============================== */
+
+.fileInputHidden {
+  display: none;
+}
+
+.uploadBox {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #020617;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.uploadBox.disabled {
+  opacity: 0.75;
+}
+
+.uploadTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.uploadTitle {
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.92);
+}
+
+.uploadSub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+}
+
+.uploadHint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+.uploadEmpty {
+  margin-top: 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  padding: 10px 0 2px;
+}
+
+.uploadList {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uploadItem {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.uploadFileName {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uploadFileMeta {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+}
+
+.btn.small {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.btn.disabledBtn {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ===============================
+   V2 bis – Boutons d'aide cliquables
+   =============================== */
+.helpBar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 12px;
+  margin:10px 0;
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;
+  background: rgba(255,255,255,0.04);
+}
+
+.helpBarText{
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.helpBarActions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
