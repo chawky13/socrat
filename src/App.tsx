@@ -19,6 +19,7 @@ import {
   type PedagoState,
   type Parked,
 } from "./pedagogy/orchestrator";
+import { generateStudentTools } from "./ai/callIA";
 
 type Role = "user" | "assistant";
 type GenStatus = "idle" | "generating" | "ready";
@@ -185,9 +186,11 @@ export default function App() {
   // Contrat pédagogique
   const [contractValidated, setContractValidated] = useState(false);
 
-  // Génération simulée
+  // Génération (IA si dispo, sinon fallback déterministe)
   const [genStatus, setGenStatus] = useState<GenStatus>("idle");
   const [generatedCourse, setGeneratedCourse] = useState("");
+  const [toolsSource, setToolsSource] = useState<"ai" | "sim" | null>(null);
+  const [toolsError, setToolsError] = useState<string | null>(null);
 
   // Outils élève
   const [studentSummary, setStudentSummary] = useState("");
@@ -278,21 +281,40 @@ export default function App() {
     setLastInCourseQuestion("");
   }
 
-  function generateFromCourseSimulated() {
+  function applyFallbackTools() {
+    const topic = "loi d'Ohm";
+    setStudentSummary(makeTargetedSummary(topic));
+    setStudentMindmap(makePartialMindmap(topic));
+    setToolsSource("sim");
+    setGenStatus("ready");
+  }
+
+  async function generateFromCourse() {
     if (!isCourseDeposited) return;
     setGenStatus("generating");
+    setToolsError(null);
 
-    window.setTimeout(() => {
-      const cleaned = (courseText || "").replace(/\r/g, "").trim();
-      const structured = cleaned.length > 0 ? cleaned : DEFAULT_COURSE;
-      setGeneratedCourse(structured);
+    const cleaned = (courseText || "").replace(/\r/g, "").trim();
+    const structured = cleaned.length > 0 ? cleaned : DEFAULT_COURSE;
+    setGeneratedCourse(structured);
 
-      const topic = "loi d'Ohm";
-      setStudentSummary(makeTargetedSummary(topic));
-      setStudentMindmap(makePartialMindmap(topic));
+    const canUseIA = backend.status === "ok" && backend.IA_ENABLED;
 
-      setGenStatus("ready");
-    }, 650);
+    if (canUseIA) {
+      try {
+        const tools = await generateStudentTools(structured);
+        setStudentSummary(tools.summary);
+        setStudentMindmap({ title: tools.mindmap.title, nodes: tools.mindmap.nodes });
+        setToolsSource("ai");
+        setGenStatus("ready");
+        return;
+      } catch (e: any) {
+        setToolsError(e?.message || "Erreur IA");
+        // Fallback déterministe : l'invariant pédagogique ne dépend pas de l'IA.
+      }
+    }
+
+    window.setTimeout(applyFallbackTools, 300);
   }
 
   function activateCourse() {
@@ -579,14 +601,14 @@ export default function App() {
             <div className="actionsRow">
               <button
                 className="btn"
-                onClick={generateFromCourseSimulated}
+                onClick={generateFromCourse}
                 disabled={!isCourseDeposited || genStatus === "generating"}
               >
                 {genStatus === "generating"
                   ? "Génération…"
                   : genStatus === "ready"
-                  ? "Outils générés ✓"
-                  : "3) Générer les outils d’accompagnement (simulation)"}
+                  ? `Outils générés ✓ (${toolsSource === "ai" ? "IA" : "simulation"})`
+                  : "3) Générer les outils d’accompagnement"}
               </button>
 
               <button
@@ -609,6 +631,8 @@ export default function App() {
                   setGeneratedCourse("");
                   setStudentSummary("");
                   setStudentMindmap(null);
+                  setToolsSource(null);
+                  setToolsError(null);
                   setParkedQuestions([]);
                   setContractValidated(false);
                   resetStudent();
@@ -628,6 +652,12 @@ export default function App() {
                 : "?"
               }
             </div>
+
+            {toolsError && toolsSource === "sim" && (
+              <div className="hint" style={{ color: "rgba(245,158,11,.9)" }}>
+                IA indisponible ({toolsError}) — outils générés par simulation déterministe.
+              </div>
+            )}
           </div>
 
           <div className="card" ref={parkingRef}>

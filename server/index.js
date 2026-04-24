@@ -1,6 +1,6 @@
 // server/index.js
 // SOCRAT – Étape 4 : Backend sécurisé (Express) pour appeler l'API OpenAI
-// ✅ La clé API reste côté serveur (jamais dans le navigateur) citeturn0search1turn0search4
+// ✅ La clé API reste côté serveur (jamais dans le navigateur)
 //
 // Démarrage (dans /server) :
 //   npm i express cors dotenv openai
@@ -33,7 +33,8 @@ function assertEnabled() {
   }
 }
 
-function buildSystemPrompt() {
+// Prompt socratique : réponse strictement basée sur le cours, jamais de réponse directe.
+function buildSocraticPrompt() {
   return `
 Tu es SOCRAT, un orchestrateur socratique éducatif.
 CONTRAT INVIOLABLE :
@@ -44,8 +45,20 @@ CONTRAT INVIOLABLE :
 - Style : concis, structuré, orienté méthode.`;
 }
 
-// JSON schema strict pour éviter les réponses libres citeturn0search0
-const SOCRAT_SCHEMA = {
+// Prompt dédié à la génération d'outils élève à partir du cours.
+// Ici on PRODUIT du contenu pédagogique, mais uniquement à partir du cours.
+function buildToolsPrompt() {
+  return `
+Tu es SOCRAT, générateur d'outils pédagogiques.
+CONTRAT :
+- Le cours fourni est l'unique source. N'invente rien, ne mobilise aucune connaissance externe.
+- Tu produis un résumé ciblé et une carte mentale uniquement à partir du cours.
+- Tu ne donnes JAMAIS la solution d'un exercice du cours : tu extrais les notions, formules et méthodes.
+- Style : concis, structuré, orienté apprentissage.
+- Langue : français.`;
+}
+
+const SOCRAT_V1_SCHEMA = {
   name: "SOCRAT_V1",
   schema: {
     type: "object",
@@ -66,27 +79,64 @@ const SOCRAT_SCHEMA = {
   }
 };
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, IA_ENABLED, MODEL });
-});
+// Schéma pour TOOLS_FROM_COURSE : on renvoie à la fois le résumé et la carte mentale.
+// Les "nodes" de la carte mentale gardent le format (k, v[]) déjà utilisé côté front.
+const TOOLS_FROM_COURSE_SCHEMA = {
+  name: "SOCRAT_TOOLS_V1",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      summary: { type: "string" },
+      mindmap: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          title: { type: "string" },
+          nodes: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                k: { type: "string" },
+                v: { type: "array", items: { type: "string" } }
+              },
+              required: ["k", "v"]
+            }
+          }
+        },
+        required: ["title", "nodes"]
+      }
+    },
+    required: ["summary", "mindmap"]
+  }
+};
 
-app.post("/api/socrat", async (req, res) => {
-  try {
-    assertEnabled();
+function routeForTask(task) {
+  if (task === "TOOLS_FROM_COURSE") {
+    return { systemPrompt: buildToolsPrompt(), schema: TOOLS_FROM_COURSE_SCHEMA };
+  }
+  return { systemPrompt: buildSocraticPrompt(), schema: SOCRAT_V1_SCHEMA };
+}
 
-    const { task, courseText, studentText, lastInCourseQuestion, rules } = req.body || {};
+function buildUserMessage(task, { courseText, studentText, lastInCourseQuestion, rules }) {
+  if (task === "TOOLS_FROM_COURSE") {
+    return `TÂCHE: TOOLS_FROM_COURSE
 
-    // Garde-fous minimum
-    if (!task || !courseText || typeof courseText !== "string") {
-      return res.status(400).json({ error: "Bad request: task + courseText requis." });
-    }
+CONSIGNE:
+- Produis un "summary" : résumé ciblé du cours, structuré en quelques puces (notions clés, formules, méthode).
+- Produis un "mindmap" : title + nodes[] au format {k, v[]}.
+  - Utilise 3 à 6 catégories (ex: "Grandeurs", "Formules", "Méthode", "Exemples", "Unités"...), adaptées au cours.
+  - Les valeurs v[] sont courtes (1 à 6 mots).
+- N'ajoute AUCUNE connaissance extérieure au cours.
+- Ne résous aucun exercice présent dans le cours : extrais seulement les notions.
 
-    const messages = [
-      { role: "system", content: buildSystemPrompt() },
-      {
-        role: "user",
-        content:
-`TÂCHE: ${task}
+COURS (source unique):
+${courseText}`.trim();
+  }
+
+  return `TÂCHE: ${task}
 
 RÈGLES:
 - noDirectAnswer=${rules?.noDirectAnswer}
@@ -104,24 +154,44 @@ ${studentText || "(vide)"}
 
 PRODUCTION:
 - Réponds STRICTEMENT au format JSON conforme au schéma SOCRAT_V1.
-- Interdiction de donner un résultat final ou une réponse directe.`.trim()
+- Interdiction de donner un résultat final ou une réponse directe.`.trim();
+}
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, IA_ENABLED, MODEL });
+});
+
+app.post("/api/socrat", async (req, res) => {
+  try {
+    assertEnabled();
+
+    const { task, courseText, studentText, lastInCourseQuestion, rules } = req.body || {};
+
+    if (!task || !courseText || typeof courseText !== "string") {
+      return res.status(400).json({ error: "Bad request: task + courseText requis." });
+    }
+
+    const { systemPrompt, schema } = routeForTask(task);
+
+    const messages = [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: buildUserMessage(task, { courseText, studentText, lastInCourseQuestion, rules })
       }
     ];
 
-    // Utilise l'endpoint Responses + structured outputs citeturn0search0
     const response = await client.responses.create({
       model: MODEL,
       input: messages,
-      response_format: { type: "json_schema", json_schema: SOCRAT_SCHEMA }
+      response_format: { type: "json_schema", json_schema: schema }
     });
 
-    // Le SDK renvoie le texte JSON dans output_text
     const jsonText = response.output_text;
     let parsed;
     try {
       parsed = JSON.parse(jsonText);
     } catch (e) {
-      // Fallback : si JSON non parsable, on renvoie une erreur explicite
       return res.status(500).json({ error: "IA JSON non parsable", raw: jsonText });
     }
 

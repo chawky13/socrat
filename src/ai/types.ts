@@ -43,3 +43,17 @@ export type IAResponse = {
     suggestTool?: "summary" | "mindmap" | null;
   };
 };
+
+// Forme renvoyée par le backend pour la tâche TOOLS_FROM_COURSE.
+// Produit à partir du SEUL cours (aucune connaissance externe).
+export type MindmapNode = { k: string; v: string[] };
+
+export type Mindmap = {
+  title: string;
+  nodes: MindmapNode[];
+};
+
+export type StudentTools = {
+  summary: string;
+  mindmap: Mindmap;
+};
